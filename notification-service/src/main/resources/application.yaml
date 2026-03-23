@@ -20,4 +20,4 @@ spring:
 notification:
   email:
     brevo-url: https://api.brevo.com
-    brevo-apikey: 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
+    brevo-apikey: ${BREVO_API_KEY:your_brevo_api_key_here}

@@ -26,13 +26,13 @@ jwt:
   refreshable-duration: 360 # in seconds
 outbound:
   identity:
-    client-id: "402729375208-4h25lh0aainr2oohnjaa418fsvk17p7l.apps.googleusercontent.com"
-    client-secret: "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"
+    client-id: ${GOOGLE_OAUTH_CLIENT_ID:your_google_client_id_here}
+    client-secret: ${GOOGLE_OAUTH_CLIENT_SECRET:your_google_client_secret_here}
     redirect-uri: "http://localhost:3000/authenticate"
   facebook:
 
-    client-id: "690104230097075"
-    client-secret: "d9eb99686a94ca0233e2a52253d23f10"
+    client-id: ${FACEBOOK_OAUTH_CLIENT_ID:your_facebook_client_id_here}
+    client-secret: ${FACEBOOK_OAUTH_CLIENT_SECRET:your_facebook_client_secret_here}
     redirect-uri: "http://localhost:3000/authenticate"
 
 
