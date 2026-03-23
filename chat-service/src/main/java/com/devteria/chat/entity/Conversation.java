@@ -1,13 +1,14 @@
 package com.devteria.chat.entity;
 
-import lombok.*;
-import lombok.experimental.FieldDefaults;
+import java.time.Instant;
+import java.util.List;
+
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.MongoId;
 
-import java.time.Instant;
-import java.util.List;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 @Setter
 @Getter
@@ -21,7 +22,7 @@ public class Conversation {
     String id;
 
     String type; // GROUP, DIRECT
-
+    // toonf tại 1 người duy nhất chat vs ng khác k có 2 cuộc trò chuyện cùng  1 ng
     @Indexed(unique = true)
     String participantsHash;
 

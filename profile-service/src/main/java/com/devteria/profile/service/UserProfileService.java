@@ -1,9 +1,12 @@
 package com.devteria.profile.service;
 
+import com.devteria.profile.dto.request.AddressRequest;
 import com.devteria.profile.dto.request.SearchUserRequest;
 import com.devteria.profile.dto.request.UpdateProfileRequest;
+import com.devteria.profile.entity.Address;
 import com.devteria.profile.exception.AppException;
 import com.devteria.profile.exception.ErrorCode;
+import com.devteria.profile.mapper.AddressMapper;
 import com.devteria.profile.repository.httpclient.FileClient;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -21,7 +24,9 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -32,11 +37,11 @@ public class UserProfileService {
     FileClient fileClient;
 
     UserProfileMapper userProfileMapper;
+    AddressMapper addressMapper;
 
     public UserProfileResponse createProfile(ProfileCreationRequest request) {
         UserProfile userProfile = userProfileMapper.toUserProfile(request);
         userProfile = userProfileRepository.save(userProfile);
-
         return userProfileMapper.toUserProfileResponse(userProfile);
     }
 
@@ -106,5 +111,78 @@ public class UserProfileService {
                 .filter(userProfile -> !userId.equals(userProfile.getUserId()))
                 .map(userProfileMapper::toUserProfileResponse)
                 .toList();
+    }
+
+    // --- Quản lý Address ---
+    public UserProfileResponse addAddress(AddressRequest request) {
+        var userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        var profile = userProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (profile.getAddresses() == null) {
+            profile.setAddresses(new ArrayList<>());
+        }
+
+        Address newAddress = addressMapper.toAddress(request);
+        
+        // Nếu user tick chọn là active thì reset các địa chỉ cũ
+        if (Boolean.TRUE.equals(request.getIsActive())) {
+            profile.getAddresses().forEach(addr -> addr.setIsActive(false));
+        } else if (profile.getAddresses().isEmpty()) {
+            // Nếu chưa có địa chỉ nào, mặc định là active
+            newAddress.setIsActive(true);
+        }
+
+        profile.getAddresses().add(newAddress);
+        return userProfileMapper.toUserProfileResponse(userProfileRepository.save(profile));
+    }
+
+    public UserProfileResponse updateAddress(String addressId, AddressRequest request) {
+        var userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        var profile = userProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (profile.getAddresses() == null) {
+            throw new AppException(ErrorCode.ADDRESS_NOT_FOUND);
+        }
+
+        Optional<Address> addressOptional = profile.getAddresses().stream()
+                .filter(addr -> addr.getId().equals(addressId))
+                .findFirst();
+
+        if (addressOptional.isEmpty()) {
+            throw new AppException(ErrorCode.ADDRESS_NOT_FOUND);
+        }
+
+        Address addressToUpdate = addressOptional.get();
+
+        // Xử lý active
+        if (Boolean.TRUE.equals(request.getIsActive()) && !Boolean.TRUE.equals(addressToUpdate.getIsActive())) {
+             profile.getAddresses().forEach(addr -> addr.setIsActive(false));
+             request.setIsActive(true);
+        }
+
+        addressMapper.update(addressToUpdate, request);
+
+        return userProfileMapper.toUserProfileResponse(userProfileRepository.save(profile));
+    }
+
+    public UserProfileResponse deleteAddress(String addressId) {
+        var userId = SecurityContextHolder.getContext().getAuthentication().getName();
+        var profile = userProfileRepository.findByUserId(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (profile.getAddresses() == null) {
+             return userProfileMapper.toUserProfileResponse(profile);
+        }
+
+        profile.getAddresses().removeIf(addr -> addr.getId().equals(addressId));
+
+        // Nếu xoá đi cái active mà vẫn còn địa chỉ thì set active cho cái đầu tiên
+        if (profile.getAddresses().stream().noneMatch(addr -> Boolean.TRUE.equals(addr.getIsActive())) && !profile.getAddresses().isEmpty()) {
+             profile.getAddresses().get(0).setIsActive(true);
+        }
+
+        return userProfileMapper.toUserProfileResponse(userProfileRepository.save(profile));
     }
 }

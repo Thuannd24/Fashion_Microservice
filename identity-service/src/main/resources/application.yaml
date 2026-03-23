@@ -4,27 +4,41 @@ server:
     context-path: /identity
 
 spring:
-  application:
-    name: identity-service
   datasource:
-    url: "jdbc:mysql://localhost:3306/bookteria_identity"
+    # Use 3307 as default for Local IDE since we mapped docker 3307 to container 3306
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://127.0.0.1:3307/identity_service?createDatabaseIfNotExist=true}
     driverClassName: "com.mysql.cj.jdbc.Driver"
-    username: root
-    password: root
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
   jpa:
     hibernate:
       ddl-auto: update
     show-sql: true
   kafka:
-    bootstrap-servers: localhost:9094
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
 jwt:
   signerKey: "1TjXchw5FloESb63Kc+DFhTARvpWL4jUGCwfGWxuG5SIf/1y/LgJxHnMqaF6A/ij"
-  valid-duration: 3600 # in second
-  refreshable-duration: 36000 # in seconds
+  valid-duration: 360 # in second
+  refreshable-duration: 360 # in seconds
+outbound:
+  identity:
+    client-id: "402729375208-4h25lh0aainr2oohnjaa418fsvk17p7l.apps.googleusercontent.com"
+    client-secret: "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"
+    redirect-uri: "http://localhost:3000/authenticate"
+  facebook:
+
+    client-id: "690104230097075"
+    client-secret: "d9eb99686a94ca0233e2a52253d23f10"
+    redirect-uri: "http://localhost:3000/authenticate"
+
 
 app:
+  admin:
+    username: ${APP_ADMIN_USERNAME:admin}
+    password: ${APP_ADMIN_PASSWORD:123456}
   services:
-    profile: http://localhost:8081/profile
+    profile: ${APP_SERVICES_PROFILE:http://localhost:8081/profile}

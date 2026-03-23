@@ -16,4 +16,5 @@ public class UpdateProfileRequest {
     String lastName;
     LocalDate dob;
     String city;
+    String phoneNumber;
 }

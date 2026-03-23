@@ -3,45 +3,63 @@ server:
 
 app:
   api-prefix: /api/v1
+  identity:
+    url: ${APP_IDENTITY_URL:http://localhost:8080}/identity
 
 spring:
   application:
     name: api-gateway
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
   cloud:
     gateway:
+      default-filters:
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 10
+            redis-rate-limiter.burstCapacity: 20
+            redis-rate-limiter.requestedTokens: 1
+            key-resolver: "#{@userKeyResolver}"
       routes:
         - id: identity_service
-          uri: http://localhost:8080
+          uri: ${APP_IDENTITY_URL:http://localhost:8080}
           predicates:
           - Path=${app.api-prefix}/identity/**
           filters:
           - StripPrefix=2
         - id: profile_service
-          uri: http://localhost:8081
+          uri: ${APP_PROFILE_URL:http://localhost:8081}
           predicates:
           - Path=${app.api-prefix}/profile/users/**
           filters:
           - StripPrefix=2
         - id: notification_service
-          uri: http://localhost:8082
+          uri: ${APP_NOTIFICATION_URL:http://localhost:8084}
           predicates:
             - Path=${app.api-prefix}/notification/**
           filters:
             - StripPrefix=2
         - id: post_service
-          uri: http://localhost:8083
+          uri: ${APP_PRODUCT_URL:http://localhost:8083}
           predicates:
             - Path=${app.api-prefix}/post/**
           filters:
             - StripPrefix=2
+          # Example of Circuit Breaker for a specific route
+          # - name: CircuitBreaker
+          #   args:
+          #     name: productServiceCircuitBreaker
+          #     fallbackUri: forward:/fallback/product
         - id: file_service
-          uri: http://localhost:8084
+          uri: ${APP_FILE_URL:http://localhost:8086}
           predicates:
             - Path=${app.api-prefix}/file/**
           filters:
             - StripPrefix=2
         - id: chat_service
-          uri: http://localhost:8085
+          uri: ${APP_CHAT_URL:http://localhost:8085}
           predicates:
             - Path=${app.api-prefix}/chat/**
           filters:

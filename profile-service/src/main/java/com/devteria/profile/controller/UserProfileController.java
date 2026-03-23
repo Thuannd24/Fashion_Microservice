@@ -1,6 +1,7 @@
 package com.devteria.profile.controller;
 
 import com.devteria.profile.dto.ApiResponse;
+import com.devteria.profile.dto.request.AddressRequest;
 import com.devteria.profile.dto.request.SearchUserRequest;
 import com.devteria.profile.dto.request.UpdateProfileRequest;
 import com.devteria.profile.dto.response.UserProfileResponse;
@@ -59,6 +60,27 @@ public class UserProfileController {
     ApiResponse<List<UserProfileResponse>> search(@RequestBody SearchUserRequest request) {
         return ApiResponse.<List<UserProfileResponse>>builder()
                 .result(userProfileService.search(request))
+                .build();
+    }
+
+    @PostMapping("/users/my-profile/addresses")
+    ApiResponse<UserProfileResponse> addAddress(@RequestBody AddressRequest request) {
+        return ApiResponse.<UserProfileResponse>builder()
+                .result(userProfileService.addAddress(request))
+                .build();
+    }
+
+    @PutMapping("/users/my-profile/addresses/{addressId}")
+    ApiResponse<UserProfileResponse> updateAddress(@PathVariable String addressId, @RequestBody AddressRequest request) {
+        return ApiResponse.<UserProfileResponse>builder()
+                .result(userProfileService.updateAddress(addressId, request))
+                .build();
+    }
+
+    @DeleteMapping("/users/my-profile/addresses/{addressId}")
+    ApiResponse<UserProfileResponse> deleteAddress(@PathVariable String addressId) {
+        return ApiResponse.<UserProfileResponse>builder()
+                .result(userProfileService.deleteAddress(addressId))
                 .build();
     }
 }

@@ -29,6 +29,7 @@ public class NotificationController {
                                 .build())
                         .subject(message.getSubject())
                         .htmlContent(message.getBody())
+
                 .build());
     }
 }

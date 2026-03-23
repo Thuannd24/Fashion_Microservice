@@ -51,7 +51,7 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         log.info("Enter authentication filter....");
-
+        // nêu là public enpoint thif sẽ dc truy câp
         if (isPublicEndpoint(exchange.getRequest()))
             return chain.filter(exchange);
 
@@ -60,10 +60,10 @@ public class AuthenticationFilter implements GlobalFilter, Ordered {
         if (CollectionUtils.isEmpty(authHeader))
             return unauthenticated(exchange.getResponse());
 
-        String token = authHeader.getFirst().replace("Bearer ", "");
-        log.info("Token: {}", token);
+        String accessToken = authHeader.getFirst().replace("Bearer ", "");
+        log.info("Token: {}", accessToken);
 
-        return identityService.introspect(token).flatMap(introspectResponse -> {
+        return identityService.introspect(accessToken).flatMap(introspectResponse -> {
             if (introspectResponse.getResult().isValid())
                 return chain.filter(exchange);
             else

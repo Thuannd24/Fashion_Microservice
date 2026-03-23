@@ -8,7 +8,7 @@ import com.devteria.profile.dto.response.UserProfileResponse;
 import com.devteria.profile.entity.UserProfile;
 import org.mapstruct.MappingTarget;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = {AddressMapper.class})
 public interface UserProfileMapper {
     UserProfile toUserProfile(ProfileCreationRequest request);
 
